@@ -1,5 +1,6 @@
-/* Memos 时间轴页 — 独立样式，不依赖主题构建链
- * 暗色模式：跟随 Archer 的 dark.css link 插拔，由 memos.ejs 内脚本切换 data-theme */
+/* Memos 时间轴页 v5 — 「生命纪录」：莱茵生命式实验记录感
+ * 时间是主角：日期块=记录坐标；轴线=三曲线生命监测线+记录纸刻度边；
+ * 卡片经渐变桥从轴上生长；inview 检视角标。暗色由 memos.ejs 切 data-theme。 */
 
 .memos-page {
     --memo-bg: #ffffff;
@@ -8,6 +9,7 @@
     --memo-text-sub: #8a97a8;
     --memo-line: #e4e9f0;
     --memo-node: #5b8def;
+    --memo-node-glow: rgba(91, 141, 239, 0.30);
     --memo-hover: rgba(0, 0, 0, 0.04);
 }
 .memos-page[data-theme='dark'] {
@@ -16,7 +18,8 @@
     --memo-text: #c7cdd6;
     --memo-text-sub: #7d8590;
     --memo-line: #44454a;
-    --memo-node: #5b8def;
+    --memo-node: #6fa1f0;
+    --memo-node-glow: rgba(111, 161, 240, 0.28);
     --memo-hover: rgba(255, 255, 255, 0.05);
 }
 
@@ -31,99 +34,282 @@
     font-weight: 600;
     margin: 0;
     color: var(--memo-text);
+    letter-spacing: 0.02em;
 }
 .memos-total {
     color: var(--memo-text-sub);
     font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
 }
 
-/* ---- 时间轴 ---- */
+/* ---- 生命监测线（轴线）----
+ * 三条 SVG 曲线（主 0.5 / 伴随 0.16 / 0.11）错速下移=生长律动；
+ * ::after = 实验记录纸刻度边。--tl-pad 是唯一锚点。 */
 .memos-timeline {
+    --tl-pad: 2.2rem;
     position: relative;
-    padding-left: 1.4rem;
-    margin-left: 0.6rem;
+    padding-left: var(--tl-pad);
+    margin-left: 0.5rem;
 }
 .memos-timeline::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.4rem;
-    bottom: 0.4rem;
-    width: 2px;
-    background: var(--memo-line);
-    border-radius: 1px;
+    top: 0;
+    bottom: 0;
+    width: 13px;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M6.5 0 C9 20 4 40 6.5 60 C9 80 4 100 6.5 120' fill='none' stroke='%235b8def' stroke-opacity='0.5' stroke-width='1.6'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M1 0 C3.5 30 -1 60 1 90 C2.5 105 0 115 1 120' fill='none' stroke='%235b8def' stroke-opacity='0.16' stroke-width='1'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M12 0 C10 30 13.5 60 12 90 C10.5 105 12.5 115 12 120' fill='none' stroke='%235b8def' stroke-opacity='0.11' stroke-width='1'/%3E%3C/svg%3E");
+    background-repeat: repeat-y, repeat-y, repeat-y;
+    animation: tl-braid-a 9s linear infinite, tl-braid-b 14s linear infinite, tl-braid-c 19s linear infinite;
+    pointer-events: none;
 }
-.timeline-month {
-    position: relative;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--memo-text-sub);
-    margin: 1.8rem 0 1rem;
-    letter-spacing: 0.05em;
+@keyframes tl-braid-a { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 120px, 0 0, 0 0; } }
+@keyframes tl-braid-b { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 -120px, 0 0; } }
+@keyframes tl-braid-c { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, 0 120px; } }
+.memos-timeline::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: repeating-linear-gradient(180deg,
+        transparent 0px, transparent 23px,
+        var(--memo-line) 23px, var(--memo-line) 24px);
+    opacity: 0.55;
+    pointer-events: none;
 }
-.timeline-month:first-child {
-    margin-top: 0;
+@media (prefers-reduced-motion: reduce) {
+    .memos-timeline::before { animation: none; }
 }
 
+/* 月份：跨月刻度线（日期块已承担月份信息） */
+.timeline-month {
+    position: relative;
+    height: 1px;
+    background: linear-gradient(90deg, var(--memo-line) 0%, transparent 55%);
+    margin: 2.4rem 0 1.5rem;
+    margin-left: calc(var(--tl-pad) - 1.4rem);
+}
+.timeline-month:first-child { margin-top: 0.6rem; }
+
+/* ---- 纪录卡 ---- */
 .memo-card {
     position: relative;
     display: flex;
-    gap: 0.7rem;
-    margin-bottom: 1.6rem;
-    padding: 0.9rem 1rem;
+    gap: 0.9rem;
+    margin-bottom: 1.7rem;
+    padding: 0.85rem 1rem 0.85rem 1.1rem;
     background: var(--memo-bg);
     border: 1px solid var(--memo-border);
-    border-radius: 10px;
-    transition: background 0.2s ease;
+    border-radius: 14px 12px 12px 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.45s ease, transform 0.45s ease,
+                background 0.2s ease, box-shadow 0.25s ease;
+}
+.memo-card.is-inview {
+    opacity: 1;
+    transform: translateY(0);
 }
 .memo-card:hover {
     background: var(--memo-hover);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+    transform: translateY(-1px);
 }
 .memo-card:target {
     border-color: var(--memo-node);
-    box-shadow: 0 0 0 3px rgba(91, 141, 239, 0.15);
+    box-shadow: 0 0 0 3px var(--memo-node-glow);
 }
+/* 检视角标：inview/hover 时左上/右下浮出实验检视框角 */
+.memo-card::before, .memo-card::after {
+    content: '';
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--memo-node);
+    border-style: solid;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+}
+.memo-card::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; border-radius: 2px 0 0 0; }
+.memo-card::after { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 2px 0; }
+.memo-card.is-inview::before, .memo-card.is-inview::after,
+.memo-card:hover::before, .memo-card:hover::after { opacity: 0.75; }
+
+/* 刻度+渐变桥：卡片在轴上的坐标，向右晕开接入卡缘 */
 .memo-node {
     position: absolute;
-    left: -1.4rem;
-    top: 1.2rem;
-    width: 10px;
-    height: 10px;
-    margin-left: -4px;
+    left: calc(var(--tl-pad) * -1);
+    top: 1.35rem;
+    width: 13px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--memo-node);
+    opacity: 0.55;
+    transition: width 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+}
+.memo-node::after {
+    content: '';
+    position: absolute;
+    left: 13px;
+    top: -1px;
+    height: 4px;
+    width: 18px;
+    background: linear-gradient(90deg, var(--memo-node), transparent);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.memo-card.is-inview .memo-node,
+.memo-card:hover .memo-node {
+    opacity: 1;
+    width: 20px;
+    box-shadow: 0 0 8px var(--memo-node-glow);
+}
+.memo-card.is-inview .memo-node::after,
+.memo-card:hover .memo-node::after { opacity: 0.28; }
+
+/* 日期块：记录的时间坐标 */
+.memo-date {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    min-width: 3.1rem;
+    padding-top: 0.15rem;
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+.memo-date-m {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: var(--memo-node);
+    text-transform: uppercase;
+}
+.memo-date-d {
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--memo-text);
+    letter-spacing: -0.02em;
+    transition: color 0.2s ease;
+}
+.memo-date-t {
+    font-size: 0.72rem;
+    color: var(--memo-text-sub);
+    letter-spacing: 0.05em;
+}
+.memo-date:hover .memo-date-d { color: var(--memo-node); }
+
+/* 记录读数行：内容头部的时刻+星期+标尺延伸线（记录纸语言） */
+.memo-logline {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.45rem;
+    font-variant-numeric: tabular-nums;
+}
+.memo-log-dow {
+    font-size: 0.72rem;
+    color: var(--memo-node);
+    letter-spacing: 0.1em;
+    opacity: 0.85;
+}
+.memo-log-rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--memo-line) 0%, transparent 92%);
+    position: relative;
+}
+.memo-log-rule::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1.5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
     background: var(--memo-node);
-    box-shadow: 0 0 0 3px var(--memo-bg);
+    opacity: 0.7;
 }
-.memo-avatar {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
+
+/* REC 样本编号：日期块尾的装饰性记录号（可点=锚点） */
+.memo-rec {
+    margin-top: 0.3rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--memo-node);
+    opacity: 0.45;
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.2s ease;
 }
+.memo-date:hover .memo-rec { opacity: 1; }
+
+/* Tag 区：卡片底部的标签胶囊（与博客 tag 体系兼容，#前缀） */
+/* 底部框线（与头部同款线，方向翻转：右端圆点收尾） */
+.memo-endline {
+    display: flex;
+    margin-top: 0.75rem;
+}
+.memo-endline .memo-log-rule {
+    background: linear-gradient(270deg, var(--memo-line) 0%, transparent 92%);
+}
+.memo-endline .memo-log-rule::before {
+    left: auto;
+    right: 0;
+}
+.memo-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+}
+.memo-tag {
+    font-size: 0.72rem;
+    line-height: 1;
+    padding: 0.3rem 0.62rem;
+    border: 1px solid var(--memo-line);
+    border-radius: 999px;
+    color: var(--memo-node);
+    background: var(--memo-bg);
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.memo-avatar { display: none; }
 .memo-main {
     flex: 1;
     min-width: 0;
 }
 .memo-head {
     display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-bottom: 0.3rem;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.25rem;
+    padding-top: 0.28rem;
 }
 .memo-name {
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--memo-text);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--memo-text-sub);
+    letter-spacing: 0.08em;
+    opacity: 0.85;
 }
 .memo-time {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--memo-text-sub);
+    font-variant-numeric: tabular-nums;
     text-decoration: none;
+    opacity: 0.75;
 }
-.memo-time:hover {
-    text-decoration: underline;
-}
+.memo-time:hover { text-decoration: underline; opacity: 1; }
 .memo-text {
     font-size: 0.95rem;
     line-height: 1.7;
@@ -131,28 +317,21 @@
     word-break: break-word;
     overflow-wrap: anywhere;
 }
-.memo-text p {
-    margin: 0 0 0.5rem;
-}
-.memo-text p:last-child {
-    margin-bottom: 0;
-}
+.memo-text p { margin: 0 0 0.5rem; }
+.memo-text p:last-child { margin-bottom: 0; }
 .memo-text pre,
 .memo-text code {
     font-size: 0.85em;
     background: var(--memo-hover);
     border-radius: 4px;
 }
-.memo-text pre {
-    padding: 0.6rem 0.8rem;
-    overflow-x: auto;
-}
-.memo-text code {
-    padding: 0.1em 0.35em;
-}
-.memo-text pre code {
-    padding: 0;
-    background: none;
+.memo-text pre { padding: 0.6rem 0.8rem; overflow-x: auto; }
+.memo-text code { padding: 0.1em 0.35em; }
+.memo-text pre code { padding: 0; background: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .memo-card { opacity: 1; transform: none; }
+    .memo-node, .memo-node::after, .memo-card::before, .memo-card::after { transition: none; }
 }
 
 /* ---- 画廊 ---- */
@@ -166,22 +345,16 @@
     grid-template-columns: minmax(0, 400px);
     max-width: 400px;
 }
-.memo-gallery[data-count='1'] .gallery-item img {
-    aspect-ratio: 4 / 3;
-}
-.memo-gallery[data-count='2'],
-.memo-gallery[data-count='3'] {
-    grid-template-columns: repeat(3, 1fr);
-}
-.memo-gallery:not([data-count='1']) {
-    grid-template-columns: repeat(3, 1fr);
-}
+.memo-gallery[data-count='1'] .gallery-item img { aspect-ratio: 4 / 3; }
+.memo-gallery[data-count='2'], .memo-gallery[data-count='3'] { grid-template-columns: repeat(3, 1fr); }
+.memo-gallery:not([data-count='1']) { grid-template-columns: repeat(3, 1fr); }
 .gallery-item {
     display: block;
     border-radius: 8px;
     overflow: hidden;
     line-height: 0;
     background: var(--memo-hover);
+    position: relative;
 }
 .gallery-item img {
     width: 100%;
@@ -190,51 +363,32 @@
     transition: opacity 0.15s ease;
     cursor: zoom-in;
 }
-.gallery-item:hover img {
-    opacity: 0.85;
-}
-/* 视频项播放角标 */
+.gallery-item:hover img { opacity: 0.85; }
 .gallery-item-video::after {
     content: '';
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 0;
-    height: 0;
+    width: 0; height: 0;
     border-style: solid;
     border-width: 0.55rem 0 0.55rem 0.9rem;
     border-color: transparent transparent transparent rgba(255, 255, 255, 0.9);
     filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
     pointer-events: none;
 }
-.gallery-item {
-    position: relative;
-}
-/* 动态照片：视频层覆盖静帧，播放时淡入 */
 .gallery-item-video .live-video {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
     object-fit: cover;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.15s ease;
 }
-.gallery-item-video.is-playing .live-video {
-    opacity: 1;
-}
-.gallery-item-video.is-playing::after {
-    display: none;
-}
+.gallery-item-video.is-playing .live-video { opacity: 1; }
+.gallery-item-video.is-playing::after { display: none; }
 
-/* ---- memos-body 布局（对齐 about-body；主题 css 为编译产物不可改，此处等价复刻） ---- */
-/* 桌面：main 去左偏移居中成列（同 style.css 的 .about-body main{margin:0}） */
-.memos-body main {
-    margin: 0;
-}
-/* 桌面：intro 标题区（同 style.css 的 .about-body .site-intro-meta/.intro-title） */
+/* ---- memos-body 布局（对齐 about-body）---- */
+.memos-body main { margin: 0; }
 .memos-body .site-intro-meta {
     width: 50%;
     min-width: 42.8125rem;
@@ -247,45 +401,28 @@
     color: #fff;
     margin: 0;
 }
-/* 窄屏 ≤960px（对齐 mobile.css 断点与规则） */
 @media (max-width: 960px) {
-    .memos-body .site-intro-meta {
-        min-width: 0;
-        width: calc(95% - 2rem);
-    }
-    .memos-body .intro-title {
-        font-size: 2.6rem;
-        line-height: 3rem;
-        max-width: 100%;
-    }
-    .memos-body .main {
-        width: 95%;
-    }
+    .memos-body .site-intro-meta { min-width: 0; width: calc(95% - 2rem); }
+    .memos-body .intro-title { font-size: 2.6rem; line-height: 3rem; max-width: 100%; }
+    .memos-body .main { width: 95%; }
 }
 
 /* ---- 分页 ---- */
-.memos-pagenav {
-    margin: 2.5rem 0;
-}
+.memos-pagenav { margin: 2.5rem 0; }
 
 /* ---- 移动端 ---- */
 @media (max-width: 600px) {
     .memos-timeline {
-        padding-left: 1rem;
-        margin-left: 0.2rem;
+        --tl-pad: 1.7rem;
+        margin-left: 0.15rem;
     }
-    .memo-card {
-        padding: 0.7rem 0.75rem;
-    }
-    .memo-gallery,
-    .memo-gallery[data-count='1'] {
+    .memo-card { padding: 0.7rem 0.75rem 0.7rem 0.85rem; }
+    .memo-date { min-width: 2.7rem; }
+    .memo-date-d { font-size: 1.45rem; }
+    .memo-gallery, .memo-gallery[data-count='1'] {
         max-width: 100%;
         grid-template-columns: repeat(3, 1fr);
     }
-    .memo-gallery[data-count='1'] {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .memo-gallery[data-count='1'] .gallery-item img {
-        aspect-ratio: 4 / 3;
-    }
+    .memo-gallery[data-count='1'] { grid-template-columns: minmax(0, 1fr); }
+    .memo-gallery[data-count='1'] .gallery-item img { aspect-ratio: 4 / 3; }
 }
