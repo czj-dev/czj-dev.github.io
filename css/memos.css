@@ -51,6 +51,7 @@
     padding-left: var(--tl-pad);
     margin-left: 0.5rem;
 }
+/* 静止层（初版曲线）：滚动能量衰减后回到的形态 */
 .memos-timeline::before {
     content: '';
     position: absolute;
@@ -64,6 +65,22 @@
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M12 0 C10 30 13.5 60 12 90 C10.5 105 12.5 115 12 120' fill='none' stroke='%235b8def' stroke-opacity='0.11' stroke-width='1'/%3E%3C/svg%3E");
     background-repeat: repeat-y, repeat-y, repeat-y;
     animation: tl-braid-a 9s linear infinite, tl-braid-b 14s linear infinite, tl-braid-c 19s linear infinite;
+    pointer-events: none;
+}
+/* 激烈层（全幅曲线）：滚动速度注入能量 → 淡入 + playbackRate 加速；静止衰减回初版 */
+.tl-live {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 13px;
+    opacity: 0;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M6.5 0 C9 20 4 40 6.5 60 C9 80 4 100 6.5 120' fill='none' stroke='%235b8def' stroke-opacity='0.8' stroke-width='2.1'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M2.2 0 C5.5 14 0.3 28 2.2 45 C4.6 60 0 74 2.2 90 C4.2 105 0.3 112 2.2 120' fill='none' stroke='%235b8def' stroke-opacity='0.3' stroke-width='1.1'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='120'%3E%3Cpath d='M10.8 0 C7.5 14 12.7 28 10.8 45 C8.4 60 13 74 10.8 90 C8.8 105 12.7 112 10.8 120' fill='none' stroke='%235b8def' stroke-opacity='0.22' stroke-width='1.1'/%3E%3C/svg%3E");
+    background-repeat: repeat-y, repeat-y, repeat-y;
+    animation: tl-braid-a 7s linear infinite, tl-braid-b 12s linear infinite, tl-braid-c 17s linear infinite;
     pointer-events: none;
 }
 @keyframes tl-braid-a { from { background-position: 0 0, 0 0, 0 0; } to { background-position: 0 120px, 0 0, 0 0; } }
@@ -145,7 +162,7 @@
 /* 刻度+渐变桥：卡片在轴上的坐标，向右晕开接入卡缘 */
 .memo-node {
     position: absolute;
-    left: calc(var(--tl-pad) * -1);
+    left: calc(var(--tl-pad) * -1 - 4.5px);
     top: 1.35rem;
     width: 13px;
     height: 2px;

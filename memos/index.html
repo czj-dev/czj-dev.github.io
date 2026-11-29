@@ -407,6 +407,7 @@
         <span class="memos-total">5 notes</span>
     </div>
     <div class="memos-timeline">
+        <span class="tl-live" aria-hidden="true"></span>
         
         
             
@@ -740,6 +741,27 @@
         applyMode();
         new MutationObserver(applyMode).observe(document.head, { childList: true, subtree: true });
     })();
+    // 曲线能量引擎：滚动速度 → 激烈层淡入 + playbackRate 加速；静止能量衰减 → 回初版曲线
+    (function () {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var live = document.querySelector('.tl-live');
+        if (!live) return;
+        var anims = live.getAnimations();
+        var energy = 0, lastY = window.scrollY, lastT = performance.now();
+        window.addEventListener('scroll', function () {
+            var now = performance.now(), y = window.scrollY;
+            var v = Math.abs(y - lastY) / Math.max(now - lastT, 1) * 1000;
+            lastY = y; lastT = now;
+            energy = Math.min(1, Math.max(energy, v / 2500));
+        }, { passive: true });
+        (function tick() {
+            energy *= 0.94;
+            live.style.opacity = (energy * 0.9).toFixed(3);
+            var rate = 1 + energy * 6;
+            anims.forEach(function (a) { a.playbackRate = rate; });
+            requestAnimationFrame(tick);
+        })();
+    })();
     // 滚动交互：卡片入场淡入 + 节点激活 + 流光启动（首次滚动/300ms 后）
     (function () {
         var tl = document.querySelector('.memos-timeline');
@@ -900,13 +922,13 @@
                 <span class="iconfont-archer">&#xe606;</span>
                 Android
             </span>
-            <span class="sidebar-tag-name" data-tags="Note">
-                <span class="iconfont-archer">&#xe606;</span>
-                Note
-            </span>
             <span class="sidebar-tag-name" data-tags="Booklet">
                 <span class="iconfont-archer">&#xe606;</span>
                 Booklet
+            </span>
+            <span class="sidebar-tag-name" data-tags="Note">
+                <span class="iconfont-archer">&#xe606;</span>
+                Note
             </span>
             <span class="sidebar-tag-name" data-tags="Gradle">
                 <span class="iconfont-archer">&#xe606;</span>
@@ -928,22 +950,6 @@
                 <span class="iconfont-archer">&#xe606;</span>
                 RecyclerView
             </span>
-            <span class="sidebar-tag-name" data-tags="开发工具">
-                <span class="iconfont-archer">&#xe606;</span>
-                开发工具
-            </span>
-            <span class="sidebar-tag-name" data-tags="Claude Code">
-                <span class="iconfont-archer">&#xe606;</span>
-                Claude Code
-            </span>
-            <span class="sidebar-tag-name" data-tags="AI 助手">
-                <span class="iconfont-archer">&#xe606;</span>
-                AI 助手
-            </span>
-            <span class="sidebar-tag-name" data-tags="技术教程">
-                <span class="iconfont-archer">&#xe606;</span>
-                技术教程
-            </span>
             <span class="sidebar-tag-name" data-tags="读书笔记">
                 <span class="iconfont-archer">&#xe606;</span>
                 读书笔记
@@ -963,6 +969,22 @@
             <span class="sidebar-tag-name" data-tags="Review">
                 <span class="iconfont-archer">&#xe606;</span>
                 Review
+            </span>
+            <span class="sidebar-tag-name" data-tags="开发工具">
+                <span class="iconfont-archer">&#xe606;</span>
+                开发工具
+            </span>
+            <span class="sidebar-tag-name" data-tags="Claude Code">
+                <span class="iconfont-archer">&#xe606;</span>
+                Claude Code
+            </span>
+            <span class="sidebar-tag-name" data-tags="AI 助手">
+                <span class="iconfont-archer">&#xe606;</span>
+                AI 助手
+            </span>
+            <span class="sidebar-tag-name" data-tags="技术教程">
+                <span class="iconfont-archer">&#xe606;</span>
+                技术教程
             </span>
             <span class="sidebar-tag-name" data-tags="工具">
                 <span class="iconfont-archer">&#xe606;</span>
