@@ -1,6 +1,8 @@
-/* Memos 时间轴页 v5 — 「生命纪录」：莱茵生命式实验记录感
- * 时间是主角：日期块=记录坐标；轴线=三曲线生命监测线+记录纸刻度边；
- * 卡片经渐变桥从轴上生长；inview 检视角标。暗色由 memos.ejs 切 data-theme。 */
+/* Memos 时间轴页 v6 — 「玻璃基板」：液态玻璃实验感
+ * v5 生命纪录基因保留：日期块=记录坐标；轴线=三曲线生命监测线+记录纸刻度边；
+ * REC 编号、检视角标（现为玻璃蚀刻角标）。
+ * v6 材质升级：卡片=半透明玻璃基板（blur+saturate+三面亮棱+镜面高光），
+ * 页面=lg-atmos 流动光斑层（玻璃需要折射的"环境光"）。 */
 
 .memos-page {
     --memo-bg: #ffffff;
@@ -11,23 +13,122 @@
     --memo-node: #5b8def;
     --memo-node-glow: rgba(91, 141, 239, 0.30);
     --memo-hover: rgba(0, 0, 0, 0.04);
+    /* 玻璃基板（亮色：白底上边界要立得住——描边与投影略强） */
+    --glass-tint: rgba(255, 255, 255, 0.38);
+    --glass-tint-2: rgba(255, 255, 255, 0.20);
+    --glass-edge: rgba(255, 255, 255, 0.90);
+    --glass-edge-dim: rgba(120, 140, 175, 0.38);
+    --glass-shadow: rgba(31, 46, 90, 0.20);
 }
 .memos-page[data-theme='dark'] {
     --memo-bg: #2c2c31;
     --memo-border: rgba(255, 255, 255, 0.08);
     --memo-text: #c7cdd6;
-    --memo-text-sub: #7d8590;
+    --memo-text-sub: #949ca8;
     --memo-line: #44454a;
-    --memo-node: #6fa1f0;
-    --memo-node-glow: rgba(111, 161, 240, 0.28);
+    --memo-node: #86b4ff;
+    --memo-node-glow: rgba(134, 180, 255, 0.30);
     --memo-hover: rgba(255, 255, 255, 0.05);
+    /* 暗色玻璃：底更透、棱只留顶光，两侧边极弱（避免灰框感） */
+    --glass-tint: rgba(44, 52, 68, 0.24);
+    --glass-tint-2: rgba(36, 42, 56, 0.10);
+    --glass-edge: rgba(255, 255, 255, 0.40);
+    --glass-edge-dim: rgba(255, 255, 255, 0.09);
+    --glass-shadow: rgba(0, 0, 0, 0.42);
+}
+
+/* ---- lg-atmos：玻璃的环境光（固定层，三色斑缓慢漂移）---- */
+.lg-atmos {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+.lg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    will-change: transform;
+    animation: lg-drift 46s ease-in-out infinite alternate;
+}
+.lg-blob-a {
+    width: 60vmax; height: 46vmax;
+    left: -12vmax; top: 12vh;
+    background: rgba(91, 141, 239, 0.34);
+}
+.lg-blob-b {
+    width: 44vmax; height: 44vmax;
+    right: 4vw; top: 22vh;
+    background: rgba(72, 199, 197, 0.28);
+    animation-duration: 58s;
+    animation-delay: -12s;
+}
+.lg-blob-c {
+    width: 52vmax; height: 42vmax;
+    left: 22vw; top: 48vh;
+    background: rgba(147, 112, 219, 0.26);
+    animation-duration: 70s;
+    animation-delay: -30s;
+}
+.lg-blob-d {
+    width: 38vmax; height: 38vmax;
+    left: 34vw; top: 12vh;
+    background: rgba(64, 156, 255, 0.22);
+    animation-duration: 52s;
+    animation-delay: -22s;
+    animation-direction: alternate-reverse;
+}
+.memos-page[data-theme='dark'] .lg-blob-a { background: rgba(91, 141, 239, 0.46); }
+.memos-page[data-theme='dark'] .lg-blob-b { background: rgba(72, 199, 197, 0.38); }
+.memos-page[data-theme='dark'] .lg-blob-c { background: rgba(147, 112, 219, 0.40); }
+.memos-page[data-theme='dark'] .lg-blob-d { background: rgba(64, 156, 255, 0.34); }
+@keyframes lg-drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(6vmax, 4vh, 0) scale(1.08); }
+    to   { transform: translate3d(-4vmax, -3vh, 0) scale(0.96); }
+}
+/* 手机断点：视口小→blob 相对占比暴涨会叠透成浓彩洗白一切，
+ * 砍到 2 个并降浓度，保证白磨砂卡与文字立得住 */
+@media (max-width: 600px) {
+    .lg-blob-c, .lg-blob-d { display: none; }
+    .lg-blob-a {
+        width: 90vmax; height: 70vmax;
+        background: rgba(91, 141, 239, 0.22);
+    }
+    .lg-blob-b {
+        width: 70vmax; height: 70vmax;
+        background: rgba(147, 112, 219, 0.18);
+    }
+    .memos-page[data-theme='dark'] .lg-blob-a { background: rgba(91, 141, 239, 0.40); }
+    .memos-page[data-theme='dark'] .lg-blob-b { background: rgba(72, 199, 197, 0.34); }
 }
 
 .memos-header {
+    position: relative;
     display: flex;
     align-items: baseline;
     gap: 0.75rem;
-    margin: 1.5rem 0 2rem;
+    margin: 1.5rem 0 2.2rem;
+    padding-bottom: 1rem;
+}
+/* 页头与内容的结构横梁：轴线色起手 → 渐隐，右端铆钉收口 */
+.memos-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 1px;
+    background:
+        radial-gradient(circle 2.5px at calc(100% - 3px) 1px,
+            var(--memo-node) 0 2.5px, transparent 3px),
+        linear-gradient(90deg,
+            var(--memo-node) 0%, var(--memo-node) 2.2%,
+            var(--memo-line) 34%, transparent 88%);
+    opacity: 0.55;
+    pointer-events: none;
 }
 .memos-page-title {
     font-size: 1.6rem;
@@ -103,61 +204,197 @@
     .memos-timeline::before { animation: none; }
 }
 
-/* 月份：跨月刻度线（日期块已承担月份信息） */
+/* 月份分节：玻璃铭牌挂横梁 —— 明显的章节切割 */
 .timeline-month {
     position: relative;
-    height: 1px;
-    background: linear-gradient(90deg, var(--memo-line) 0%, transparent 55%);
-    margin: 2.4rem 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 3rem 0 1.8rem;
     margin-left: calc(var(--tl-pad) - 1.4rem);
 }
-.timeline-month:first-child { margin-top: 0.6rem; }
+.timeline-month:first-child { margin-top: 0.8rem; }
+.timeline-month-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--memo-text-sub);
+    font-variant-numeric: tabular-nums;
+    padding: 0.34rem 0.8rem 0.34rem 0.75rem;
+    background: linear-gradient(150deg, var(--glass-tint), var(--glass-tint-2));
+    border: 1px solid var(--glass-edge-dim);
+    border-left: 3px solid var(--memo-node);
+    border-radius: 5px 7px 7px 5px;
+    backdrop-filter: blur(8px) saturate(1.3);
+    -webkit-backdrop-filter: blur(8px) saturate(1.3);
+    box-shadow: inset 0 1px 0 var(--glass-edge-dim);
+    white-space: nowrap;
+}
+/* 横梁：从铭牌延伸的粗线，末端铆钉收口 */
+.timeline-month::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    border-radius: 1px;
+    min-width: 2.4rem;
+    background:
+        radial-gradient(circle 2.5px at calc(100% - 3px) 1px,
+            var(--memo-node) 0 2.5px, transparent 3px),
+        linear-gradient(90deg,
+            var(--memo-line) 0%, var(--memo-line) 26%, transparent 82%);
+    opacity: 0.75;
+    pointer-events: none;
+}
 
-/* ---- 纪录卡 ---- */
+/* ---- 纪录卡（玻璃基板）----
+ * 结构分层：.memo-shadow = 椭圆底影层（浮起感；角部天然无阴影，避免矩形投影在缺口处产生直角边）；
+ * .memo-glass = 玻璃材质层（blur/tint/棱线 + 锯齿裁切）；.memo-card = 布局容器（无视觉）；
+ * ::before = 左上断口露出的 R 角骨架；::after = 右下断口的断面亮线。
+ * 不用 box-shadow 外投影 / filter:drop-shadow：前者按矩形画会在缺口处漏出直角，后者破坏 backdrop-filter。 */
 .memo-card {
+    --glass-sheen: rgba(255, 255, 255, 0.38);
     position: relative;
     display: flex;
     gap: 0.9rem;
     margin-bottom: 1.7rem;
     padding: 0.85rem 1rem 0.85rem 1.1rem;
-    background: var(--memo-bg);
-    border: 1px solid var(--memo-border);
-    border-radius: 14px 12px 12px 14px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     opacity: 0;
     transform: translateY(10px);
-    transition: opacity 0.45s ease, transform 0.45s ease,
-                background 0.2s ease, box-shadow 0.25s ease;
+    transition: opacity 0.45s ease, transform 0.45s ease;
 }
 .memo-card.is-inview {
     opacity: 1;
     transform: translateY(0);
 }
+/* 椭圆底影：居中收窄，左右各留 7%，两个角部缺口处无阴影 */
+.memo-shadow {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    bottom: -14px;
+    height: 40px;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 40%, var(--glass-shadow), transparent 72%);
+    filter: blur(9px);
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+/* 玻璃层：材质全套 + 锯齿断裂裁切（polygon px/% 混合，锯齿固定 20px，其余角自适应） */
+.memo-glass {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        linear-gradient(115deg,
+            transparent 32%, var(--glass-sheen) 46%,
+            rgba(255, 255, 255, 0.10) 54%, transparent 68%) no-repeat 150% 0 / 240% 100%,
+        linear-gradient(160deg, var(--glass-tint) 0%, var(--glass-tint-2) 58%, var(--glass-tint) 100%);
+    border: 1px solid var(--glass-edge-dim);
+    border-top-color: var(--glass-edge);
+    border-radius: 18px 12px 12px 18px;
+    backdrop-filter: blur(18px) saturate(1.65);
+    -webkit-backdrop-filter: blur(18px) saturate(1.65);
+    box-shadow:
+        inset 0 1px 0 var(--glass-edge),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    clip-path: polygon(
+        0 14px,
+        3px 11px, 7px 12px, 9px 8px,
+        13px 7px, 12px 4px, 17px 2px,
+        20px 0,
+        100% 0,
+        100% calc(100% - 14px),
+        calc(100% - 3px) calc(100% - 11px),
+        calc(100% - 7px) calc(100% - 12px),
+        calc(100% - 9px) calc(100% - 8px),
+        calc(100% - 13px) calc(100% - 7px),
+        calc(100% - 12px) calc(100% - 4px),
+        calc(100% - 17px) calc(100% - 2px),
+        calc(100% - 20px) 100%,
+        0 100%);
+    transition: background-position 0.6s ease;
+}
+/* 卡片内容层抬到玻璃之上 */
+.memo-card > .memo-date,
+.memo-card > .memo-main {
+    position: relative;
+    z-index: 1;
+}
+.memo-card:hover .memo-glass {
+    background-position:
+        38% 0,
+        0 0;
+}
+.memo-card:hover .memo-shadow {
+    transform: translateY(-3px) scaleX(1.03);
+    filter: blur(11px);
+}
 .memo-card:hover {
-    background: var(--memo-hover);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
     transform: translateY(-1px);
 }
-.memo-card:target {
+.memo-card:target .memo-glass {
     border-color: var(--memo-node);
-    box-shadow: 0 0 0 3px var(--memo-node-glow);
 }
-/* 检视角标：inview/hover 时左上/右下浮出实验检视框角 */
-.memo-card::before, .memo-card::after {
+/* 左上角断口：加固骨架 —— 与玻璃锯齿裁切同形（内缩 1px），尺寸收在 20px 内
+ * 层序：三层平行断口线（玻璃分层断面）；骨架=蓝色 R 角梁（border 圆角 12px，与卡片其他角一致） */
+.memo-card::before {
     content: '';
     position: absolute;
-    width: 9px;
-    height: 9px;
-    border-color: var(--memo-node);
-    border-style: solid;
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    top: 0;
+    left: 0;
+    width: 21px;
+    height: 21px;
+    z-index: 2;
     pointer-events: none;
+    clip-path: polygon(
+        0 0, 21px 0,
+        18px 3px, 13px 5px, 14px 8px,
+        10px 9px, 8px 12px, 4px 11px,
+        0 15px);
+    border-top: 2px solid var(--memo-node);
+    border-left: 2px solid var(--memo-node);
+    border-top-left-radius: 12px;
+    background:
+        linear-gradient(135deg,
+            transparent calc(50% - 2.5px),
+            rgba(255, 255, 255, 0.60) calc(50% - 2.5px) calc(50% - 1px),
+            rgba(180, 205, 255, 0.28) calc(50% - 1px) 50%,
+            rgba(255, 255, 255, 0.12) 50% calc(50% + 2.5px),
+            transparent calc(50% + 2.5px));
+    filter: drop-shadow(0 0 4px var(--memo-node-glow));
+    opacity: 0.92;
+    transition: opacity 0.25s ease, filter 0.25s ease;
 }
-.memo-card::before { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; border-radius: 2px 0 0 0; }
-.memo-card::after { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 2px 0; }
-.memo-card.is-inview::before, .memo-card.is-inview::after,
-.memo-card:hover::before, .memo-card:hover::after { opacity: 0.75; }
+.memo-card:hover::before {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px var(--memo-node-glow));
+}
+/* 右下断口：与左上镜像——蓝色 R 角骨架（border 圆角 12px）+ 三层断面亮线 */
+.memo-card::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 21px;
+    height: 21px;
+    box-sizing: border-box;
+    z-index: 2;
+    pointer-events: none;
+    clip-path: polygon(
+        21px 21px, 0 21px,
+        3px 18px, 8px 16px, 7px 13px,
+        11px 12px, 13px 9px, 17px 10px,
+        21px 6px);
+    border-right: 2px solid var(--memo-node);
+    border-bottom: 2px solid var(--memo-node);
+    border-bottom-right-radius: 12px;
+    opacity: 0.92;
+    transition: opacity 0.25s ease;
+}
+.memo-card:hover::after {
+    opacity: 1;
+}
 
 /* 刻度+渐变桥：卡片在轴上的坐标，向右晕开接入卡缘 */
 .memo-node {
@@ -168,7 +405,7 @@
     height: 2px;
     border-radius: 1px;
     background: var(--memo-node);
-    opacity: 0.55;
+    opacity: 0.75;
     transition: width 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
 }
 .memo-node::after {
@@ -179,7 +416,7 @@
     height: 4px;
     width: 18px;
     background: linear-gradient(90deg, var(--memo-node), transparent);
-    opacity: 0;
+    opacity: 0.18;
     transition: opacity 0.25s ease;
 }
 .memo-card.is-inview .memo-node,
@@ -270,8 +507,10 @@
 }
 .memo-date:hover .memo-rec { opacity: 1; }
 
-/* Tag 区：卡片底部的标签胶囊（与博客 tag 体系兼容，#前缀） */
-/* 底部框线（与头部同款线，方向翻转：右端圆点收尾） */
+/* 暗色玻璃：镜面高光带降亮度（避免深底上过曝白条） */
+.memos-page[data-theme='dark'] .memo-card { --glass-sheen: rgba(255, 255, 255, 0.15); }
+
+/* Tag 区：标签胶囊同为玻璃材质（微型玻璃片） */
 .memo-endline {
     display: flex;
     margin-top: 0.75rem;
@@ -280,8 +519,7 @@
     background: linear-gradient(270deg, var(--memo-line) 0%, transparent 92%);
 }
 .memo-endline .memo-log-rule::before {
-    left: auto;
-    right: 0;
+    content: none;
 }
 .memo-tags {
     display: flex;
@@ -293,12 +531,20 @@
     font-size: 0.72rem;
     line-height: 1;
     padding: 0.3rem 0.62rem;
-    border: 1px solid var(--memo-line);
+    border: 1px solid var(--glass-edge-dim);
     border-radius: 999px;
     color: var(--memo-node);
-    background: var(--memo-bg);
+    background: var(--glass-tint-2);
+    backdrop-filter: blur(8px) saturate(1.4);
+    -webkit-backdrop-filter: blur(8px) saturate(1.4);
+    box-shadow: inset 0 1px 0 var(--glass-edge-dim);
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.memo-tag:hover {
+    background: var(--glass-tint);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
 }
 .memo-avatar { display: none; }
 .memo-main {
@@ -349,6 +595,7 @@
 @media (prefers-reduced-motion: reduce) {
     .memo-card { opacity: 1; transform: none; }
     .memo-node, .memo-node::after, .memo-card::before, .memo-card::after { transition: none; }
+    .lg-blob { animation: none; }
 }
 
 /* ---- 画廊 ---- */
