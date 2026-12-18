@@ -14,6 +14,7 @@ define('experts-layer', class extends HTMLElement {
       :host{display:grid;gap:14px;outline:none}
       .wrap{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
       .wrap>*{min-width:0}
+      .controls{display:grid;gap:12px}
       @media (min-width:700px){.wrap{grid-template-columns:minmax(0,20rem) minmax(0,1fr);align-items:start}}
       .grid{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
       .sq{aspect-ratio:1;border-radius:3px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);transition:background .25s,transform .25s}
@@ -49,7 +50,7 @@ define('experts-layer', class extends HTMLElement {
     const comp = h('div', { class: 'comp' }, ...COMPOSITION.map(([k, v]) => h('i', { style: { width: v + '%', background: COLOR[k] }, title: `${k} ${v}%` })));
     this.body.replaceChildren(
       h('div', { class: 'wrap' },
-        h('div', { class: 'grid', style: { gap: '12px' } },
+        h('div', { class: 'controls' },
           h('p', { class: 'status', 'aria-live': 'polite', text: `This token uses 8. Earlier tokens used ${used.size - 8} more. ${256 - used.size} are not used yet.` }),
           h('div', { class: 'legend' }, h('span', {}, h('i', { style: { background: 'var(--lime)' } }), 'current'), h('span', {}, h('i', { style: { background: 'var(--node)' } }), 'earlier'), h('span', {}, h('i', { style: { background: 'var(--soft)' } }), 'unused')),
           h('div', { class: 'keys' }, h('button', { class: 'btn primary', type: 'button', onclick: () => this.next(), text: 'Next token' }), h('kbd', { text: 'Enter' }),
