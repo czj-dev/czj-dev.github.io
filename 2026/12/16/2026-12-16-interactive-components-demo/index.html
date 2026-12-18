@@ -10,15 +10,15 @@
     <meta name="copyright" content="Nutcracker">
         <meta name="keywords" content="Android,Live,Nutcracker">
     <meta name="description" content="">
-    <meta name="description" content="测试页。把 ngrok 博客《open-weight models》里的三个交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source&#x2F;scripts&#x2F;components&#x2F; 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。 How models use weights 三个">
+    <meta name="description" content="测试页。把 ngrok 博客《open-weight models》里的交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source&#x2F;scripts&#x2F;components&#x2F; 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。数据（权重系数、token ID、近邻表、“Python">
 <meta property="og:type" content="article">
 <meta property="og:title" content="交互组件测试：用 Web Component 复刻 ngrok 博客的交互图">
 <meta property="og:url" content="https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/index.html">
 <meta property="og:site_name" content="Hexo">
-<meta property="og:description" content="测试页。把 ngrok 博客《open-weight models》里的三个交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source&#x2F;scripts&#x2F;components&#x2F; 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。 How models use weights 三个">
+<meta property="og:description" content="测试页。把 ngrok 博客《open-weight models》里的交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source&#x2F;scripts&#x2F;components&#x2F; 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。数据（权重系数、token ID、近邻表、“Python">
 <meta property="og:locale">
 <meta property="article:published_time" content="2026-12-16T15:10:00.000Z">
-<meta property="article:modified_time" content="2026-12-18T04:59:02.249Z">
+<meta property="article:modified_time" content="2026-12-18T05:54:19.802Z">
 <meta property="article:author" content="Nutcracker">
 <meta property="article:tag" content="Hexo">
 <meta property="article:tag" content="Web Component">
@@ -291,7 +291,7 @@
 
                 <!-- 文章字数统计 -->
                     <div class="post-intro-read">
-                        <span>字数统计: <span class="post-count word-count">214</span>阅读时长: <span class="post-count reading-time">1 min</span></span>
+                        <span>字数统计: <span class="post-count word-count">1.1k</span>阅读时长: <span class="post-count reading-time">4 min</span></span>
                     </div>
                 <div class="post-intro-meta">
                     <!-- 撰写日期 -->
@@ -448,19 +448,69 @@
             <div class="container container-unloaded">
                 <main class="main post-page">
     <article class="article-entry">
-        <p>测试页。把 ngrok 博客《open-weight models》里的三个交互块用原生 Web Component 重写进 Hexo：文章里只写一行 <code>weight_playground</code> 这样的标签，组件是 <code>source/scripts/components/</code> 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。</p>
+        <p>测试页。把 ngrok 博客《open-weight models》里的交互块用原生 Web Component 重写进 Hexo：文章里只写一行 <code>weight_playground</code> 这样的标签，组件是 <code>source/scripts/components/</code> 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。数据（权重系数、token ID、近邻表、“Python” 那一行的 6,144 个 BF16）全部取自原页面的打包代码。</p>
 <h2 id="How-models-use-weights">How models use weights</h2>
 <p>三个数各乘一个权重再相加，第一行的权重归滑块。真实模型用几十亿个权重做同一件事。</p>
 <weight-playground>（交互图需要 JavaScript）</weight-playground>
-<script type="module">import '/scripts/components/weight-playground.js?v=20261216'</script>
+<script type="module">import '/scripts/components/weight-playground.js?v=20261216-2'</script>
+<h2 id="Where-a-model’s-answers-come-from">Where a model’s answers come from</h2>
+<p>问「Robert Pattinson 是谁」，答案永远是权重写出来的；变的只是权重手里的信息——只靠训练，还是外加一次网页搜索。</p>
+<answer-source>（交互图需要 JavaScript）</answer-source>
+<script type="module">import '/scripts/components/answer-source.js?v=20261216-2'</script>
+<h2 id="A-table-of-contents-for-billions-of-numbers">A table of contents for billions of numbers</h2>
+<p>原页面在这里放了三个终端：不下载几十 GB，只从 safetensors 文件里按字节范围读头部。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">curl -sL -r 0-7 https://huggingface.co/zai-org/GLM-5.3-BF16/resolve/main/model-00100-of-00282.safetensors | xxd</span><br><span class="line"><span class="comment"># 00000000: 3068 0000 0000 0000  0h......</span></span><br></pre></td></tr></table></figure>
+<p>前 8 字节按小端读是 26,672，这就是 JSON 头的长度；用 <code>-I</code> 看响应头，服务端只回了你要的范围（206）：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -sIL -r 0-7 https://huggingface.co/zai-org/GLM-5.3-BF16/resolve/main/model-00100-of-00282.safetensors</span><br></pre></td></tr></table></figure>
+<p>再按那个长度精确取头：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -sL -r 8-26679 https://huggingface.co/zai-org/GLM-5.3-BF16/resolve/main/model-00100-of-00282.safetensors</span><br></pre></td></tr></table></figure>
 <h2 id="The-tokenizer-splits-your-text-first">The tokenizer splits your text first</h2>
-<p>GLM 5.3 的分词：同一个词前面有没有空格，往往是不同的 token。先选 unbelievable，再关掉 space in front。</p>
-<token-splitter>（分词演示需要 JavaScript）</token-splitter>
-<script type="module">import '/scripts/components/token-splitter.js?v=20261216'</script>
-<h2 id="上下文窗口-vs-这篇文章">上下文窗口 vs. 这篇文章</h2>
-<p>1,048,576 token 的窗口，一格放一篇这样的文章。</p>
-<context-grid total="1048576" post="7900" squares="130"></context-grid>
-<script type="module">import '/scripts/components/context-grid.js?v=20261216'</script>
+<p>一切按 token 计费，上下文窗口也是。GLM 5.3 的窗口 1,048,576 token，约 80 万英文词；下面整个网格是窗口，填色的一格是这篇文章。</p>
+<context-grid total="1048576" post="7900" squares="130">（交互图需要 JavaScript）</context-grid>
+<script type="module">import '/scripts/components/context-grid.js?v=20261216-2'</script>
+<p>分词器决定你的词被切成几块：同一个词前面有没有空格，往往是不同的 token。先选 unbelievable，再关掉 space in front。</p>
+<token-splitter>（交互图需要 JavaScript）</token-splitter>
+<script type="module">import '/scripts/components/token-splitter.js?v=20261216-2'</script>
+<h2 id="The-embedding-table">The embedding table</h2>
+<p>文本变成 token 之后，第一张经过的表就是嵌入表：每个 ID 一行，行里是 6,144 个数。</p>
+<token-rows>（交互图需要 JavaScript）</token-rows>
+<script type="module">import '/scripts/components/token-rows.js?v=20261216-2'</script>
+<p>每一行就是一个方向的箭头，两个词的箭头夹角越小越「近」。</p>
+<cosine-pairs>（交互图需要 JavaScript）</cosine-pairs>
+<script type="module">import '/scripts/components/cosine-pairs.js?v=20261216-2'</script>
+<p>GLM 5.3 实际把哪些词放得最近——输入一个词看看（只收录了 124 个词、相似度 ≥ 0.22 的 top 5）。</p>
+<word-neighbors>（交互图需要 JavaScript）</word-neighbors>
+<script type="module">import '/scripts/components/word-neighbors.js?v=20261216-2'</script>
+<h2 id="The-experts-and-the-router-that-picks-them">The experts (and the router that picks them)</h2>
+<p>下载 GLM 5.3 主要是在下载专家：每层 256 个，一个 token 只走其中 8 个。按 Next token（或 Enter）看路由器一个个 token 地点亮专家。</p>
+<experts-layer>（交互图需要 JavaScript）</experts-layer>
+<script type="module">import '/scripts/components/experts-layer.js?v=20261216-2'</script>
+<p>所以这类模型有两个尺寸：总权重（全在显存里）和激活权重（一个 token 真正用到的）。</p>
+<model-weights>（交互图需要 JavaScript）</model-weights>
+<script type="module">import '/scripts/components/model-weights.js?v=20261216-2'</script>
+<p>GLM 5.3 读到的不是你的问题，而是填好的模板。点每一段看它是什么。</p>
+<chat-template>（交互图需要 JavaScript）</chat-template>
+<script type="module">import '/scripts/components/chat-template.js?v=20261216-2'</script>
+<h2 id="The-next-token-and-the-one-after-that">The next token, and the one after that</h2>
+<p>最后一层之后，<code>lm_head</code> 给每个 token 打分，模型选一个接到文本后面，再来一遍。第一遍六个 token 全进层，之后每遍只进新 token，旧的留在 KV cache 里。</p>
+<reply-stepper>（交互图需要 JavaScript）</reply-stepper>
+<script type="module">import '/scripts/components/reply-stepper.js?v=20261216-2'</script>
+<h2 id="Shrinking-a-model-so-it-fits-on-fewer-GPUs">Shrinking a model so it fits on fewer GPUs</h2>
+<p>16 位文件加起来 1,507 GB，比八卡 DGX B200 的 1,440 GB 还大。量化用更少的位数存每个权重：看位数降下来时，“Python” 那一行前 32 个数怎么取整、多少变成 0。</p>
+<quant-playground>（交互图需要 JavaScript）</quant-playground>
+<script type="module">import '/scripts/components/quant-playground.js?v=20261216-2'</script>
+<h2 id="Teaching-a-model-a-new-job">Teaching a model a new job</h2>
+<p>从 GLM 5.2 到 5.3，“Python” 这一行 6,144 个数里 98.7% 都变了，但整行方向只转了 9°。</p>
+<python-row-diff>（交互图需要 JavaScript）</python-row-diff>
+<script type="module">import '/scripts/components/python-row-diff.js?v=20261216-2'</script>
+<h2 id="Removing-refusals">Removing refusals</h2>
+<p>消融（abliteration）把「拒绝」那个方向从权重里减掉：有害请求回答率从 8.5% 跳到 78%，MMLU 只掉 0.7。</p>
+<abliteration-demo>（交互图需要 JavaScript）</abliteration-demo>
+<script type="module">import '/scripts/components/abliteration-demo.js?v=20261216-2'</script>
+<h2 id="Wait-models-are-editing-other-models-now">Wait, models are editing other models now?</h2>
+<p>GPT-6 Astra 直接改 Qwen3.5 0.8B 的权重，只动了 0.016%，MATH-500 从 7.9% 到 48.1%。</p>
+<qwen-edit>（交互图需要 JavaScript）</qwen-edit>
+<script type="module">import '/scripts/components/qwen-edit.js?v=20261216-2'</script>
 
     </article>
     <!-- license -->
@@ -468,7 +518,7 @@
             <p>原文作者：<a href="https://czj-dev.github.io">Nutcracker</a>
             <p>原文链接：<a href="https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/">https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/</a>
             <p>发表日期：<a href="https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/">December 16th 2026, 11:10:00 pm</a>
-            <p>更新日期：<a href="https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/">December 18th 2026, 12:59:02 pm</a>
+            <p>更新日期：<a href="https://czj-dev.github.io/2026/12/16/2026-12-16-interactive-components-demo/">December 18th 2026, 1:54:19 pm</a>
             <p>版权声明：本文采用<a rel="license noopener" target="_blank" href="http://creativecommons.org/licenses/by-nc/4.0/">知识共享署名-非商业性使用 4.0 国际许可协议</a>进行许可</p>
         </div>
     <!-- paginator -->
@@ -551,7 +601,7 @@
                 <div class="toc-catalog">
                     <span class="iconfont-archer catalog-icon">&#xe613;</span><span>CATALOG</span>
                 </div>
-                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#How-models-use-weights"><span class="toc-number">1.</span> <span class="toc-text">How models use weights</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-tokenizer-splits-your-text-first"><span class="toc-number">2.</span> <span class="toc-text">The tokenizer splits your text first</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E7%AA%97%E5%8F%A3-vs-%E8%BF%99%E7%AF%87%E6%96%87%E7%AB%A0"><span class="toc-number">3.</span> <span class="toc-text">上下文窗口 vs. 这篇文章</span></a></li></ol>
+                <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#How-models-use-weights"><span class="toc-number">1.</span> <span class="toc-text">How models use weights</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Where-a-model%E2%80%99s-answers-come-from"><span class="toc-number">2.</span> <span class="toc-text">Where a model’s answers come from</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#A-table-of-contents-for-billions-of-numbers"><span class="toc-number">3.</span> <span class="toc-text">A table of contents for billions of numbers</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-tokenizer-splits-your-text-first"><span class="toc-number">4.</span> <span class="toc-text">The tokenizer splits your text first</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-embedding-table"><span class="toc-number">5.</span> <span class="toc-text">The embedding table</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-experts-and-the-router-that-picks-them"><span class="toc-number">6.</span> <span class="toc-text">The experts (and the router that picks them)</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#The-next-token-and-the-one-after-that"><span class="toc-number">7.</span> <span class="toc-text">The next token, and the one after that</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Shrinking-a-model-so-it-fits-on-fewer-GPUs"><span class="toc-number">8.</span> <span class="toc-text">Shrinking a model so it fits on fewer GPUs</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Teaching-a-model-a-new-job"><span class="toc-number">9.</span> <span class="toc-text">Teaching a model a new job</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Removing-refusals"><span class="toc-number">10.</span> <span class="toc-text">Removing refusals</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Wait-models-are-editing-other-models-now"><span class="toc-number">11.</span> <span class="toc-text">Wait, models are editing other models now?</span></a></li></ol>
             </div>
         <!-- sidebar -->
         <div class="sidebar sidebar-hide">

@@ -420,11 +420,9 @@
                 <span class="abstract-title-text">交互组件测试：用 Web Component 复刻 ngrok 博客的交互图</span>
             </a>
             <div class="abstract-content">
-                测试页。把 ngrok 博客《open-weight models》里的三个交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source/scripts/components/ 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。
+                测试页。把 ngrok 博客《open-weight models》里的交互块用原生 Web Component 重写进 Hexo：文章里只写一行 weight_playground 这样的标签，组件是 source/scripts/components/ 下的独立 ESM 文件，零依赖、零构建，Shadow DOM 隔离，跟随主题亮暗切换。数据（权重系数、token ID、近邻表、“Python” 那一行的 6,144 个 BF16）全部取自原页面的打包代码。
 How models use weights
-三个数各乘一个权重再相加，第一行的权重归滑块。真实模型用几十亿个权重做同一件事。
-（交互图需要 JavaScript）
-import '/scripts/components/weight-play...
+三个数各乘一个权重再相加，第一行的权重归滑块。真实模型用几十亿个权重做同一件事。...
             </div>
             <!-- read more -->
             <div class="abstract-post-meta">
